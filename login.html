@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Result Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .login-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .login-header h1 {
+            color: #333;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .login-header p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .user-type-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .user-type-tab {
+            flex: 1;
+            padding: 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .user-type-tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .user-type-tab:hover:not(.active) {
+            background: #e9ecef;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .login-btn:hover {
+            background: #5a6fd8;
+        }
+        
+        .alert {
+            padding: 0.75rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .username-hint {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>Login</h1>
+            <p>Result Management System</p>
+        </div>
+        
+        <!-- Flash Messages -->
+        <div id="messageContainer"></div>
+        
+        <form id="loginForm">
+            <!-- User Type Selection -->
+            <div class="user-type-tabs">
+                <button type="button" class="user-type-tab" 
+                        th:classappend="${param.userType == null or param.userType == 'admin'} ? 'active' : ''"
+                        onclick="setUserType('admin')">Admin</button>
+                <button type="button" class="user-type-tab" 
+                        th:classappend="${param.userType == 'teacher'} ? 'active' : ''"
+                        onclick="setUserType('teacher')">Teacher</button>
+            </div>
+            
+            <input type="hidden" name="userType" id="userType" value="admin">
+            
+            <!-- Username/Email Field -->
+            <div class="form-group">
+                <label for="username" id="usernameLabel">Username</label>
+                <input type="text" id="username" name="username" required 
+                       placeholder="Enter username">
+                <div class="username-hint" id="usernameHint">Default: ADMIN</div>
+            </div>
+            
+            <!-- Password Field -->
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required 
+                       placeholder="Enter password">
+                
+            </div>
+            
+            <!-- Submit Button -->
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+    </div>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <script src="firebase/firebase-config.js"></script>
+    
+    <script>
+        // Firebase Login Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            
+            if (loginForm) {
+                loginForm.addEventListener('submit', handleLogin);
+            }
+            
+            // Check URL parameter for user type
+            const urlParams = new URLSearchParams(window.location.search);
+            const userTypeParam = urlParams.get('userType');
+            
+            // Initialize user type
+            const adminTab = document.querySelector('.user-type-tab:first-child');
+            const teacherTab = document.querySelector('.user-type-tab:last-child');
+            
+            if (userTypeParam === 'teacher') {
+                teacherTab.click();
+            } else {
+                adminTab.click();
+            }
+        });
+        
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const userType = document.getElementById('userType').value;
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showMessage('Please fill in all fields', 'error');
+                return;
+            }
+            
+            showLoading(true);
+            
+            if (userType === 'admin') {
+                handleAdminLogin(username, password);
+            } else {
+                handleTeacherLogin(username, password);
+            }
+        }
+        
+        function handleAdminLogin(username, password) {
+            database.ref('admin/' + username.toUpperCase()).once('value')
+                .then(function(snapshot) {
+                    if (snapshot.exists()) {
+                        const adminData = snapshot.val();
+                        if (adminData.password === password) {
+                            // Store session
+                            localStorage.setItem('adminUser', username.toUpperCase());
+                            showMessage('Login successful! Redirecting...', 'success');
+                            setTimeout(() => {
+                                window.location.href = 'admin/dashboard.html';
+                            }, 1500);
+                        } else {
+                            showMessage('Invalid password', 'error');
+                        }
+                    } else {
+                        showMessage('Admin user not found', 'error');
+                    }
+                    showLoading(false);
+                })
+                .catch(function(error) {
+                    console.error('Admin login error:', error);
+                    showMessage('Login failed. Please try again.', 'error');
+                    showLoading(false);
+                });
+        }
+        
+        function handleTeacherLogin(username, password) {
+            // Check if username is teacher ID or email
+            database.ref('teachers').once('value')
+                .then(function(snapshot) {
+                    const teachers = snapshot.val() || {};
+                    let foundTeacher = null;
+                    let teacherKey = null;
+                    
+                    // Search by teacher ID or email
+                    for (const [key, teacher] of Object.entries(teachers)) {
+                        if (key.toUpperCase() === username.toUpperCase() || 
+                            (teacher.email && teacher.email.toLowerCase() === username.toLowerCase())) {
+                            foundTeacher = teacher;
+                            teacherKey = key;
+                            break;
+                        }
+                    }
+                    
+                    if (foundTeacher) {
+                        // For demo: accept phone number or "password" as password
+                        if (foundTeacher.phone === password || password === 'password') {
+                            // Store session
+                            sessionStorage.setItem('teacherId', teacherKey);
+                            localStorage.setItem('teacherName', foundTeacher.name);
+                            showMessage('Login successful! Redirecting...', 'success');
+                            setTimeout(() => {
+                                window.location.href = 'teacher/dashboard.html';
+                            }, 1500);
+                        } else {
+                            showMessage('Invalid password', 'error');
+                        }
+                    } else {
+                        showMessage('Teacher not found', 'error');
+                    }
+                    showLoading(false);
+                })
+                .catch(function(error) {
+                    console.error('Teacher login error:', error);
+                    showMessage('Login failed. Please try again.', 'error');
+                    showLoading(false);
+                });
+        }
+        
+        function setUserType(type) {
+            // Update hidden input
+            document.getElementById('userType').value = type;
+            
+            // Update tab styles
+            const tabs = document.querySelectorAll('.user-type-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update label and placeholder based on user type
+            const usernameLabel = document.getElementById('usernameLabel');
+            const usernameInput = document.getElementById('username');
+            const usernameHint = document.getElementById('usernameHint');
+            
+            if (type === 'admin') {
+                usernameLabel.textContent = 'Username';
+                usernameInput.placeholder = 'Enter username';
+                usernameHint.textContent = 'Default: ADMIN';
+            } else {
+                usernameLabel.textContent = 'Teacher ID / Email';
+                usernameInput.placeholder = 'Enter teacher ID or email';
+                usernameHint.textContent = 'e.g., T001 or teacher@example.com';
+            }
+        }
+        
+        function showMessage(message, type) {
+            const messageContainer = document.getElementById('messageContainer');
+            messageContainer.innerHTML = `
+                <div class="alert alert-${type}">
+                    ${message}
+                </div>
+            `;
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                messageContainer.innerHTML = '';
+            }, 5000);
+        }
+        
+        function showLoading(show) {
+            const loginBtn = document.querySelector('.login-btn');
+            
+            if (show) {
+                loginBtn.disabled = true;
+                loginBtn.textContent = 'Logging in...';
+            } else {
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Login';
+            }
+        }
+    </script>
+</body>
+</html>

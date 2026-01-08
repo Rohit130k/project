@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publish Result - Student Result System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        .nav-links a:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .form-container {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .form-header {
+            margin-bottom: 2rem;
+        }
+        .form-header h2 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        .form-header p {
+            color: #666;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e1e1;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        .form-group select:focus {
+            outline: none;
+            border-color: #28a745;
+        }
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .warning-box h4 {
+            color: #856404;
+            margin-bottom: 0.5rem;
+        }
+        .warning-box p {
+            color: #424242;
+            margin: 0;
+        }
+        .info-box {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .info-box h4 {
+            color: #0c5460;
+            margin-bottom: 0.5rem;
+        }
+        .info-box p {
+            color: #424242;
+            margin: 0;
+        }
+        .class-status {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .status-published {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .status-not-published {
+            color: #ffc107;
+            font-weight: bold;
+        }
+    </style>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <!-- Firebase Configuration -->
+    <script src="../firebase/firebase-config.js"></script>
+</head>
+<body>
+     <div class="header">
+        <div class="header-content">
+            <h1>Publish Result</h1>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="teacher-management.html">Teachers</a>
+                <a href="class-management.html">Classes</a>
+                <a href="subject-management.html">Subjects</a>
+                <a href="assign-teacher.html">Assign Teacher</a>
+                <a href="publish-result.html" class="active">Publish Result</a>
+                <a href="#" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </div>
+    
+
+    <div class="container">
+        <div class="form-container">
+            <div class="form-header">
+                <h2>Publish Class Results</h2>
+                <p>Make results visible to students for their classes</p>
+            </div>
+
+            <div class="warning-box">
+                <h4>⚠️ Important Notice</h4>
+                <p>Once results are published, students will be able to view their marks using their Roll Number and Date of Birth. This action cannot be easily undone.</p>
+            </div>
+
+            <div class="info-box">
+                <h4>ℹ️ Information</h4>
+                <p>Only publish results when you have entered all the marks for students in the class. Students will see a "Result not published yet" message until you publish.</p>
+            </div>
+
+            <!-- Flash Messages -->
+            <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+            <div id="errorMessage" class="alert alert-danger" style="display: none;"></div>
+
+            <form id="publishResultForm">
+                <div class="form-group">
+                    <label for="classId">Select Class to Publish:</label>
+                    <select id="classId" name="classId" required onchange="checkPublishStatus()">
+                        <option value="">Select a class</option>
+                    </select>
+                </div>
+
+                <div id="statusInfo" class="class-status" style="display: none;">
+                    <div id="statusText"></div>
+                </div>
+
+                <div class="btn-group">
+                    <a href="dashboard.html" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary" id="publishBtn" disabled>Publish Result</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let classes = {};
+        let resultStatus = {};
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthentication();
+            loadData();
+            
+            // Setup form listener
+            document.getElementById('publishResultForm').addEventListener('submit', handlePublishResult);
+        });
+
+        // Check admin authentication
+        function checkAuthentication() {
+            const adminUser = localStorage.getItem('adminUser');
+            if (!adminUser) {
+                window.location.href = '../login.html';
+                return;
+            }
+        }
+
+        // Load data from Firebase
+        function loadData() {
+            Promise.all([
+                database.ref('classes').once('value'),
+                database.ref('result_status').once('value')
+            ]).then(([classesSnapshot, resultStatusSnapshot]) => {
+                classes = classesSnapshot.val() || {};
+                resultStatus = resultStatusSnapshot.val() || {};
+                
+                populateClassSelect();
+            }).catch(error => {
+                console.error('Error loading data:', error);
+                showMessage('Error loading data', 'error');
+            });
+        }
+
+        // Populate class select dropdown
+        function populateClassSelect() {
+            const classSelect = document.getElementById('classId');
+            
+            // Clear existing options except the first one
+            classSelect.innerHTML = '<option value="">Select a class</option>';
+            
+            // Add class options
+            Object.keys(classes).forEach(className => {
+                const option = document.createElement('option');
+                option.value = className;
+                option.textContent = className;
+                classSelect.appendChild(option);
+            });
+        }
+
+        // Check publish status for selected class
+        function checkPublishStatus() {
+            const classSelect = document.getElementById('classId');
+            const statusInfo = document.getElementById('statusInfo');
+            const statusText = document.getElementById('statusText');
+            const publishBtn = document.getElementById('publishBtn');
+            
+            if (classSelect.value) {
+                const className = classSelect.value;
+                const classData = classes[className];
+                
+                if (!classData || !classData.semester || classData.semester.length === 0) {
+                    statusInfo.style.display = 'block';
+                    statusText.innerHTML = '<span class="status-not-published">No semesters found for this class</span><br>Please add semesters to this class first.';
+                    publishBtn.disabled = true;
+                    return;
+                }
+                
+                // Check status for each semester
+                let statusHTML = '';
+                let allPublished = true;
+                let anyPublished = false;
+                
+                classData.semester.forEach(semester => {
+                    const resultKey = `${className}_${semester}`;
+                    const isPublished = resultStatus[resultKey] === 'PUBLISHED';
+                    
+                    if (isPublished) {
+                        anyPublished = true;
+                        statusHTML += `<div class="status-published">✓ ${semester}: Published</div>`;
+                    } else {
+                        allPublished = false;
+                        statusHTML += `<div class="status-not-published">○ ${semester}: Not Published</div>`;
+                    }
+                });
+                
+                statusInfo.style.display = 'block';
+                statusText.innerHTML = statusHTML;
+                
+                // Enable publish button if there are unpublished semesters
+                publishBtn.disabled = allPublished;
+                if (allPublished) {
+                    publishBtn.textContent = 'All Results Published';
+                } else {
+                    publishBtn.textContent = 'Publish Result';
+                }
+            } else {
+                statusInfo.style.display = 'none';
+                publishBtn.disabled = true;
+                publishBtn.textContent = 'Publish Result';
+            }
+        }
+
+        // Handle publish result form submission
+        function handlePublishResult(e) {
+            e.preventDefault();
+            
+            const classSelect = document.getElementById('classId');
+            const className = classSelect.value;
+            
+            if (!className) {
+                showMessage('Please select a class', 'error');
+                return;
+            }
+            
+            const classData = classes[className];
+            if (!classData || !classData.semester || classData.semester.length === 0) {
+                showMessage('No semesters found for this class', 'error');
+                return;
+            }
+            
+            // Confirm before publishing
+            if (!confirm(`Are you sure you want to publish results for "${className}"? This will make the results visible to all students in this class.`)) {
+                return;
+            }
+            
+            // Publish results for all semesters of the class
+            const updates = {};
+            let publishedCount = 0;
+            
+            classData.semester.forEach(semester => {
+                const resultKey = `${className}_${semester}`;
+                if (resultStatus[resultKey] !== 'PUBLISHED') {
+                    updates[`result_status/${resultKey}`] = {
+                        status: 'PUBLISHED',
+                        publishedDate: new Date().toISOString(),
+                        publishedBy: localStorage.getItem('adminUser')
+                    };
+                    publishedCount++;
+                }
+            });
+            
+            if (publishedCount === 0) {
+                showMessage('All results for this class are already published', 'error');
+                return;
+            }
+            
+            // Update Firebase
+            database.ref().update(updates)
+                .then(() => {
+                    // Update local data
+                    Object.keys(updates).forEach(key => {
+                        const resultKey = key.replace('result_status/', '');
+                        resultStatus[resultKey] = updates[key].status;
+                    });
+                    
+                    showMessage(`Successfully published results for ${publishedCount} semester(s) of ${className}!`, 'success');
+                    checkPublishStatus(); // Refresh status display
+                })
+                .catch(error => {
+                    console.error('Error publishing results:', error);
+                    showMessage('Error publishing results. Please try again.', 'error');
+                });
+        }
+
+        // Show message
+        function showMessage(message, type) {
+            const messageElement = type === 'success' ? 
+                document.getElementById('successMessage') : 
+                document.getElementById('errorMessage');
+            
+            messageElement.textContent = message;
+            messageElement.style.display = 'block';
+            
+            setTimeout(() => {
+                messageElement.style.display = 'none';
+            }, 5000);
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('adminUser');
+                window.location.href = '../login.html';
+            }
+        }
+    </script>
+</body>
+</html>

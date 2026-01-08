@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Management - Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 2rem;
+        }
+        
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+        
+        .content-area {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .form-section {
+            margin-bottom: 2rem;
+        }
+        
+        .form-section h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group .error {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a6fd8;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.875rem;
+        }
+        
+        .required {
+            color: #dc3545;
+        }
+        
+        .help-text {
+            font-size: 0.875rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .badge-info {
+            background: #17a2b8;
+            color: white;
+        }
+    </style>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <!-- Firebase Configuration -->
+    <script src="../firebase/firebase-config.js"></script>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>📚 Class Management</h1>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="teacher-management.html">Teachers</a>
+                <a href="class-management.html" class="active">Classes</a>
+                <a href="subject-management.html">Subjects</a>
+                <a href="#" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Flash Messages -->
+        <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+        <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
+        
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="form-section">
+                    <h3>📊 Statistics</h3>
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalClasses">0</div>
+                            <div class="stat-label">Total Classes</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalTeachers">0</div>
+                            <div class="stat-label">Teachers</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h3>➕ Add New Class</h3>
+                    <form id="addClassForm">
+                        <div class="form-group">
+                            <label for="className">Class Name <span class="required">*</span></label>
+                            <input type="text" id="className" name="className" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="teacher">Assign Teacher <span class="required">*</span></label>
+                            <select id="teacher" name="teacherId" required>
+                                <option value="">Select Teacher</option>
+                            </select>
+                            <div class="help-text">Select teacher to manage this class</div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Create Class</button>
+                    </form>
+                </div>
+                
+                <div class="form-section">
+                    <h3>🔍 Quick Search</h3>
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Search classes..." onkeyup="searchClasses()">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content Area -->
+            <div class="content-area">
+                <div class="form-section">
+                    <h3>📋 All Classes</h3>
+                    
+                    <div class="table-container">
+                        <table class="table" id="classesTable">
+                            <thead>
+                                <tr>
+                                    <th>Class Name</th>
+                                    <th>Semesters</th>
+                                    <th>Students</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="classesTableBody">
+                                <tr id="noClassesRow">
+                                    <td colspan="4" class="empty-state">
+                                        <h3>No Classes Found</h3>
+                                        <p>Add your first class using the form on the left.</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Edit Form (Hidden by default) -->
+                <div class="form-section" id="editSection" style="display: none;">
+                    <h3>✏️ Edit Class</h3>
+                    <form id="editForm">
+                        <input type="hidden" id="editClassName" name="originalClassName">
+                        
+                        <div class="form-group">
+                            <label for="editNewClassName">Class Name <span class="required">*</span></label>
+                            <input type="text" id="editNewClassName" name="newClassName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="editSemesters">Semesters (comma-separated)</label>
+                            <input type="text" id="editSemesters" name="semesters" placeholder="SEM1, SEM2, SEM3">
+                            <div class="help-text">Enter semester names separated by commas</div>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-success">Update Class</button>
+                            <button type="button" class="btn btn-secondary" onclick="cancelEdit()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Global variables
+        let classes = {};
+        let teachers = {};
+        let students = {};
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            
+            // Add class form submission
+            document.getElementById('addClassForm').addEventListener('submit', addClass);
+            
+            // Edit class form submission
+            document.getElementById('editForm').addEventListener('submit', updateClass);
+        });
+
+        // Load all data from Firebase
+        function loadData() {
+            Promise.all([
+                database.ref('classes').once('value'),
+                database.ref('teachers').once('value'),
+                database.ref('students').once('value')
+            ]).then(([classesSnapshot, teachersSnapshot, studentsSnapshot]) => {
+                classes = classesSnapshot.val() || {};
+                teachers = teachersSnapshot.val() || {};
+                students = studentsSnapshot.val() || {};
+                
+                updateClassesTable();
+                updateStatistics();
+                populateTeacherSelects();
+            });
+        }
+
+        // Update classes table
+        function updateClassesTable() {
+            const tbody = document.getElementById('classesTableBody');
+            const noClassesRow = document.getElementById('noClassesRow');
+            
+            // Clear existing rows except the "no classes" row
+            while (tbody.children.length > 1) {
+                tbody.removeChild(tbody.lastChild);
+            }
+            
+            const classEntries = Object.entries(classes);
+            
+            if (classEntries.length === 0) {
+                noClassesRow.style.display = 'table-row';
+            } else {
+                noClassesRow.style.display = 'none';
+                
+                classEntries.forEach(([className, classData]) => {
+                    const row = createClassRow(className, classData);
+                    tbody.appendChild(row);
+                });
+            }
+        }
+
+        // Create class row
+        function createClassRow(className, classData) {
+            const row = document.createElement('tr');
+            const semesters = classData.semester ? classData.semester.join(', ') : 'No semesters';
+            const studentCount = getStudentCountForClass(className);
+            
+            row.innerHTML = `
+                <td>${className}</td>
+                <td>${semesters}</td>
+                <td>
+                    <span class="badge badge-primary">${studentCount}</span>
+                </td>
+                <td>
+                    <div class="actions">
+                        <button class="btn btn-sm btn-primary" 
+                                onclick="editClass('${className}', '${classData.semester ? classData.semester.join(',') : ''}')">Edit</button>
+                        <button class="btn btn-sm btn-danger" 
+                                onclick="deleteClass('${className}')">Delete</button>
+                    </div>
+                </td>
+            `;
+            return row;
+        }
+
+        // Get student count for a class
+        function getStudentCountForClass(className) {
+            return Object.values(students).filter(student => student.class === className).length;
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const classCount = Object.keys(classes).length;
+            const teacherCount = Object.keys(teachers).length;
+            
+            document.getElementById('totalClasses').textContent = classCount;
+            document.getElementById('totalTeachers').textContent = teacherCount;
+        }
+
+        // Populate teacher select dropdowns
+        function populateTeacherSelects() {
+            const teacherSelect = document.getElementById('teacher');
+            
+            // Clear existing options except the first one
+            while (teacherSelect.children.length > 1) {
+                teacherSelect.removeChild(teacherSelect.lastChild);
+            }
+            
+            // Add teacher options
+            Object.entries(teachers).forEach(([teacherId, teacher]) => {
+                const option = document.createElement('option');
+                option.value = teacherId;
+                option.textContent = teacher.name;
+                teacherSelect.appendChild(option);
+            });
+        }
+
+        // Add new class
+        function addClass(e) {
+            e.preventDefault();
+            
+            const className = document.getElementById('className').value.trim();
+            const teacherId = document.getElementById('teacher').value;
+            
+            if (!className || !teacherId) {
+                showMessage('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            if (classes[className]) {
+                showMessage('Class with this name already exists', 'error');
+                return;
+            }
+            
+            const classData = {
+                semester: ['SEM1', 'SEM2', 'SEM3', 'SEM4', 'SEM5', 'SEM6'], // Default semesters
+                assignedTeacher: teacherId
+            };
+            
+            database.ref('classes/' + className).set(classData)
+                .then(() => {
+                    classes[className] = classData;
+                    updateClassesTable();
+                    updateStatistics();
+                    document.getElementById('addClassForm').reset();
+                    showMessage('Class added successfully!', 'success');
+                })
+                .catch(error => {
+                    console.error('Error adding class:', error);
+                    showMessage('Error adding class. Please try again.', 'error');
+                });
+        }
+
+        // Edit class
+        function editClass(className, semesters) {
+            document.getElementById('editClassName').value = className;
+            document.getElementById('editNewClassName').value = className;
+            document.getElementById('editSemesters').value = semesters;
+            
+            // Show edit section, hide other sections
+            document.getElementById('editSection').style.display = 'block';
+            document.querySelector('.content-area .form-section:first-child').style.display = 'none';
+            
+            // Scroll to edit form
+            document.getElementById('editSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Update class
+        function updateClass(e) {
+            e.preventDefault();
+            
+            const originalClassName = document.getElementById('editClassName').value;
+            const newClassName = document.getElementById('editNewClassName').value.trim();
+            const semestersInput = document.getElementById('editSemesters').value.trim();
+            
+            if (!newClassName) {
+                showMessage('Class name is required', 'error');
+                return;
+            }
+            
+            const semesters = semestersInput ? 
+                semestersInput.split(',').map(s => s.trim()).filter(s => s) : 
+                ['SEM1', 'SEM2', 'SEM3', 'SEM4', 'SEM5', 'SEM6'];
+            
+            // If class name is changing, we need to delete old and create new
+            if (originalClassName !== newClassName) {
+                if (classes[newClassName]) {
+                    showMessage('Class with this name already exists', 'error');
+                    return;
+                }
+                
+                // Delete old class
+                database.ref('classes/' + originalClassName).remove()
+                    .then(() => {
+                        delete classes[originalClassName];
+                        
+                        // Create new class
+                        const classData = {
+                            semester: semesters,
+                            assignedTeacher: classes[originalClassName]?.assignedTeacher || ''
+                        };
+                        
+                        return database.ref('classes/' + newClassName).set(classData);
+                    })
+                    .then(() => {
+                        classes[newClassName] = {
+                            semester: semesters,
+                            assignedTeacher: classes[originalClassName]?.assignedTeacher || ''
+                        };
+                        
+                        // Update students with new class name
+                        updateStudentsClassName(originalClassName, newClassName);
+                        
+                        updateClassesTable();
+                        cancelEdit();
+                        showMessage('Class updated successfully!', 'success');
+                    })
+                    .catch(error => {
+                        console.error('Error updating class:', error);
+                        showMessage('Error updating class. Please try again.', 'error');
+                    });
+            } else {
+                // Just update semesters
+                database.ref('classes/' + originalClassName).update({ semester: semesters })
+                    .then(() => {
+                        classes[originalClassName].semester = semesters;
+                        updateClassesTable();
+                        cancelEdit();
+                        showMessage('Class updated successfully!', 'success');
+                    })
+                    .catch(error => {
+                        console.error('Error updating class:', error);
+                        showMessage('Error updating class. Please try again.', 'error');
+                    });
+            }
+        }
+
+        // Update students' class name when class name changes
+        function updateStudentsClassName(oldClassName, newClassName) {
+            const updates = {};
+            Object.entries(students).forEach(([studentId, student]) => {
+                if (student.class === oldClassName) {
+                    updates[`students/${studentId}/class`] = newClassName;
+                }
+            });
+            
+            if (Object.keys(updates).length > 0) {
+                database.ref().update(updates);
+            }
+        }
+
+        // Cancel edit
+        function cancelEdit() {
+            document.getElementById('editSection').style.display = 'none';
+            document.querySelector('.content-area .form-section:first-child').style.display = 'block';
+            document.getElementById('editForm').reset();
+        }
+
+        // Delete class
+        function deleteClass(className) {
+            if (confirm(`Are you sure you want to delete class "${className}"? This will also delete all associated students and subjects.`)) {
+                // Delete class
+                database.ref('classes/' + className).remove()
+                    .then(() => {
+                        delete classes[className];
+                        
+                        // Delete associated students
+                        const studentUpdates = {};
+                        Object.entries(students).forEach(([studentId, student]) => {
+                            if (student.class === className) {
+                                studentUpdates[`students/${studentId}`] = null;
+                                delete students[studentId];
+                            }
+                        });
+                        
+                        // Delete associated subjects
+                        const subjectUpdates = {};
+                        Object.entries(classes[className]?.semester || []).forEach(semester => {
+                            subjectUpdates[`subjects/${className}_${semester}`] = null;
+                        });
+                        
+                        // Perform all deletions
+                        const allUpdates = { ...studentUpdates, ...subjectUpdates };
+                        if (Object.keys(allUpdates).length > 0) {
+                            return database.ref().update(allUpdates);
+                        }
+                    })
+                    .then(() => {
+                        updateClassesTable();
+                        updateStatistics();
+                        showMessage('Class deleted successfully!', 'success');
+                    })
+                    .catch(error => {
+                        console.error('Error deleting class:', error);
+                        showMessage('Error deleting class. Please try again.', 'error');
+                    });
+            }
+        }
+
+        // Search classes
+        function searchClasses() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toUpperCase();
+            const table = document.getElementById('classesTable');
+            const tr = table.getElementsByTagName('tr');
+            
+            for (let i = 1; i < tr.length; i++) {
+                const tdName = tr[i].getElementsByTagName('td')[0];
+                const tdSemesters = tr[i].getElementsByTagName('td')[1];
+                
+                if (tdName && tdSemesters) {
+                    const txtName = tdName.textContent || tdName.innerText;
+                    const txtSemesters = tdSemesters.textContent || tdSemesters.innerText;
+                    
+                    if (txtName.toUpperCase().indexOf(filter) > -1 || 
+                        txtSemesters.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = '';
+                    } else {
+                        tr[i].style.display = 'none';
+                    }
+                }
+            }
+        }
+
+        // Show message
+        function showMessage(message, type) {
+            const messageElement = type === 'success' ? 
+                document.getElementById('successMessage') : 
+                document.getElementById('errorMessage');
+            
+            messageElement.textContent = message;
+            messageElement.style.display = 'block';
+            
+            setTimeout(() => {
+                messageElement.style.display = 'none';
+            }, 5000);
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = '../index.html';
+            }
+        }
+    </script>
+</body>
+</html>

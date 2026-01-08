@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Result - Student Result System</title>
+
+    <!-- ❗ CSS UNCHANGED -->
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',Tahoma; background:#f5f5f5; min-height:100vh; }
+        .header { background:linear-gradient(135deg,#007bff,#0056b3); color:#fff; padding:1rem 2rem; }
+        .header-content { display:flex; justify-content:space-between; align-items:center; max-width:1200px; margin:auto; }
+        .header h1 { font-size:1.5rem; }
+        .nav-links a { color:#fff; text-decoration:none; padding:.5rem 1rem; border-radius:5px; }
+        .container { max-width:1000px; margin:2rem auto; padding:0 2rem; }
+        .result-card { background:#fff; padding:2rem; border-radius:10px; box-shadow:0 5px 15px rgba(0,0,0,.1); }
+        .student-info { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; background:#f8f9fa; padding:1.5rem; border-radius:8px; margin-bottom:2rem; }
+        .info-label { font-size:.9rem; color:#666; }
+        .info-value { font-size:1.1rem; font-weight:bold; }
+        .marks-table { width:100%; border-collapse:collapse; margin-top:1rem; }
+        .marks-table th,.marks-table td { padding:1rem; border-bottom:1px solid #dee2e6; }
+        .marks-table th { background:#007bff; color:#fff; }
+        .marks-grade { font-weight:bold; padding:.25rem .5rem; border-radius:3px; }
+        .grade-a { background:#d4edda;color:#155724; }
+        .grade-b { background:#cce5ff;color:#004085; }
+        .grade-c { background:#fff3cd;color:#856404; }
+        .grade-d { background:#f8d7da;color:#721c24; }
+        .grade-f { background:#f5c6cb;color:#721c24; }
+        .summary-section { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; margin-top:2rem; }
+        .summary-card { background:linear-gradient(135deg,#007bff,#0056b3); color:#fff; padding:1.5rem; border-radius:8px; text-align:center; }
+        .summary-value { font-size:2rem; font-weight:bold; }
+        .btn { padding:.75rem 1.5rem; background:linear-gradient(135deg,#007bff,#0056b3); color:#fff; border-radius:5px; text-decoration:none; }
+        .success-message { background:#d4edda; color:#155724; padding:1rem; border-radius:5px; margin-bottom:1rem; text-align:center; }
+        .no-marks { text-align:center; color:#666; padding:2rem; }
+    </style>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <!-- Firebase Configuration -->
+    <script src="firebase/firebase-config.js"></script>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-content">
+        <h1>🎓 Student Result System</h1>
+        <nav class="nav-links">
+            <a href="index.html">Search Again</a>
+            <a href="index.html">Home</a>
+        </nav>
+    </div>
+</header>
+
+<div class="container">
+
+<div class="success-message">
+    🎉 Result Published Successfully! Here are your marks.
+</div>
+
+<div class="result-card" id="resultCard">
+
+<div class="student-info" id="studentInfo">
+    <div><div class="info-label">Roll Number</div><div class="info-value" id="rollNo"></div></div>
+    <div><div class="info-label">Student Name</div><div class="info-value" id="studentName"></div></div>
+    <div><div class="info-label">Class</div><div class="info-value" id="className"></div></div>
+    <div><div class="info-label">Date of Birth</div><div class="info-value" id="dob"></div></div>
+</div>
+
+<h3>Subject-wise Marks</h3>
+
+<div id="marksContainer">
+    <div class="no-marks">Loading marks...</div>
+</div>
+
+<!-- ===== SUMMARY ===== -->
+<div class="summary-section" id="summarySection">
+    <div class="summary-card">
+        <div class="summary-value" id="totalMarks">0</div>
+        <div>Total Marks</div>
+    </div>
+    
+    <div class="summary-card">
+        <div class="summary-value" id="maxMarks">0</div>
+        <div>Maximum Marks</div>
+    </div>
+    
+    <div class="summary-card">
+        <div class="summary-value" id="percentage">0%</div>
+        <div>Percentage (%)</div>
+    </div>
+    
+    <div class="summary-card">
+        <div class="summary-value" id="overallStatus">-</div>
+        <div>Overall Status</div>
+    </div>
+</div>
+
+</div>
+
+<div style="text-align:center;margin-top:2rem">
+<a href="index.html" class="btn">Search Another Result</a>
+</div>
+
+</body>
+</html>
+
+<script>
+    // Get URL parameters
+    function getUrlParameter(name) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(name);
+    }
+
+    // Initialize result display
+    document.addEventListener('DOMContentLoaded', function() {
+        const rollNo = getUrlParameter('rollNo');
+        const dob = getUrlParameter('dob');
+        
+        if (!rollNo || !dob) {
+            showError('Invalid result link. Please search again.');
+            return;
+        }
+        
+        loadStudentResult(rollNo, dob);
+    });
+
+    // Load student result from Firebase
+    function loadStudentResult(rollNo, dob) {
+        // First verify student
+        database.ref('students/' + rollNo).once('value')
+            .then(function(snapshot) {
+                if (snapshot.exists()) {
+                    const student = snapshot.val();
+                    
+                    // Verify DOB matches
+                    if (student.dob === dob) {
+                        // Add rollNo to student object since it's the key in Firebase
+                        student.rollNo = rollNo;
+                        
+                        // Check if result is published
+                        checkResultPublished(student);
+                    } else {
+                        showError('Date of Birth does not match our records.');
+                    }
+                } else {
+                    showError('Student not found with this Roll Number.');
+                }
+            })
+            .catch(function(error) {
+                console.error('Error loading student:', error);
+                showError('Error loading student data. Please try again.');
+            });
+    }
+
+    // Check if result is published
+    function checkResultPublished(student) {
+        const resultKey = student.class + '_' + student.semester;
+        
+        database.ref('result_status/' + resultKey).once('value')
+            .then(function(snapshot) {
+                if (snapshot.exists()) {
+                    const statusData = snapshot.val();
+                    const status = typeof statusData === 'string' ? statusData : statusData.status;
+                    
+                    if (status === 'PUBLISHED') {
+                        // Result is published, fetch marks
+                        fetchStudentMarks(student);
+                    } else {
+                        showError('Result not yet published for ' + student.class + ' ' + student.semester + '. Please check back later.');
+                    }
+                } else {
+                    showError('Result not yet published for ' + student.class + ' ' + student.semester + '. Please check back later.');
+                }
+            })
+            .catch(function(error) {
+                console.error('Error checking result status:', error);
+                showError('Error checking result status. Please try again.');
+            });
+    }
+
+    // Fetch student marks
+    function fetchStudentMarks(student) {
+        database.ref('marks/' + student.rollNo).once('value')
+            .then(function(snapshot) {
+                const marks = snapshot.val() || {};
+                displayResult(student, marks);
+            })
+            .catch(function(error) {
+                console.error('Error fetching marks:', error);
+                showError('Error loading marks. Please try again.');
+            });
+    }
+
+    // Display result on page
+    function displayResult(student, marks) {
+        // Display student information
+        document.getElementById('rollNo').textContent = student.rollNo;
+        document.getElementById('studentName').textContent = student.name;
+        document.getElementById('className').textContent = student.class;
+        document.getElementById('dob').textContent = student.dob;
+        
+        // Display marks
+        displayMarksTable(marks);
+        
+        // Display summary
+        displaySummary(marks);
+        
+        // Show result card
+        document.getElementById('resultCard').style.display = 'block';
+    }
+
+    // Display marks table
+    function displayMarksTable(marks) {
+        const marksContainer = document.getElementById('marksContainer');
+        
+        if (!marks || Object.keys(marks).length === 0) {
+            marksContainer.innerHTML = `
+                <div class="no-marks">
+                    <h4 style="color: #dc3545; margin-bottom: 1rem;">📝 No Marks Available</h4>
+                    <p style="margin-bottom: 1rem;">Marks have not been entered for this student yet.</p>
+                    <p style="color: #666; font-size: 0.9rem;">Please contact your teacher or administrator to have marks entered into the system.</p>
+                </div>
+            `;
+            
+            // Update summary to show no data
+            document.getElementById('totalMarks').textContent = '0';
+            document.getElementById('maxMarks').textContent = '0';
+            document.getElementById('percentage').textContent = '0%';
+            document.getElementById('overallStatus').textContent = 'N/A';
+            
+            return;
+        }
+        
+        let tableHTML = `
+            <table class="marks-table">
+                <thead>
+                    <tr>
+                        <th>Subject</th><th>Marks</th><th>Out Of</th><th>Percentage</th><th>Grade</th><th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+        
+        let totalMarks = 0;
+        let maxMarks = 0;
+        
+        for (const [subject, mark] of Object.entries(marks)) {
+            const percentage = 100; // Assuming out of is 100, adjust if needed
+            const grade = calculateGrade(mark);
+            const status = mark >= 40 ? 'PASS' : 'FAIL';
+            
+            totalMarks += parseInt(mark);
+            maxMarks += 100; // Assuming each subject is out of 100
+            
+            tableHTML += `
+                <tr>
+                    <td>${subject}</td>
+                    <td>${mark}</td>
+                    <td>100</td>
+                    <td>${percentage.toFixed(1)}%</td>
+                    <td><span class="marks-grade ${grade.toLowerCase()}">${grade}</span></td>
+                    <td>${status}</td>
+                </tr>
+            `;
+        }
+        
+        tableHTML += `
+                </tbody>
+            </table>
+        `;
+        
+        marksContainer.innerHTML = tableHTML;
+        
+        // Update summary with calculated values
+        document.getElementById('totalMarks').textContent = totalMarks;
+        document.getElementById('maxMarks').textContent = maxMarks;
+        document.getElementById('percentage').textContent = ((totalMarks / maxMarks) * 100).toFixed(1) + '%';
+        document.getElementById('overallStatus').textContent = totalMarks >= (maxMarks * 0.4) ? 'PASS' : 'FAIL';
+    }
+
+    // Display summary
+    function displaySummary(marks) {
+        const summarySection = document.getElementById('summarySection');
+        summarySection.style.display = 'grid';
+    }
+
+    // Calculate grade based on marks
+    function calculateGrade(marks) {
+        const mark = parseFloat(marks);
+        if (mark >= 90) return 'A+';
+        if (mark >= 80) return 'A';
+        if (mark >= 70) return 'B+';
+        if (mark >= 60) return 'B';
+        if (mark >= 50) return 'C+';
+        if (mark >= 40) return 'C';
+        return 'F';
+    }
+
+    // Show error message
+    function showError(message) {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="result-card">
+                <div style="text-align: center; padding: 2rem; color: #dc3545;">
+                    <h3 style="margin-bottom: 1rem;">❌ Error</h3>
+                    <p>${message}</p>
+                    <div style="margin-top: 2rem;">
+                        <a href="index.html" class="btn">Search Again</a>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+</script>

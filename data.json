@@ -1,0 +1,56 @@
+{
+  "admin": {
+    "ADMIN": {
+      "password": "admin123"
+    }
+  },
+  "classes": {
+    "BCA": {
+      "semester": ["SEM1", "SEM2", "SEM3", "SEM4", "SEM5", "SEM6"]
+    },
+    "BBA": {
+      "semester": ["SEM1", "SEM2", "SEM3", "SEM4", "SEM5", "SEM6"]
+    }
+  },
+  "teachers": {
+    "T001": {
+      "name": "Amit Sir",
+      "email": "amit@example.com",
+      "phone": "1234567890"
+    },
+    "T002": {
+      "name": "Priya Mam",
+      "email": "priya@example.com", 
+      "phone": "9876543210"
+    }
+  },
+  "subjects": {
+    "BCA": {
+      "SEM5": ["Java", "DBMS", "OS", "Web Development"]
+    }
+  },
+  "assignments": {
+    "BCA_SEM5": {
+      "Java": "T001",
+      "DBMS": "T002"
+    }
+  },
+  "students": {
+    "101": {
+      "name": "Rohit Kumar",
+      "class": "BCA",
+      "semester": "SEM5",
+      "dob": "2003-06-12",
+      "email": "rohit@example.com"
+    }
+  },
+  "marks": {
+    "101": {
+      "Java": 85,
+      "DBMS": 78
+    }
+  },
+  "result_status": {
+    "BCA_SEM5": "PUBLISHED"
+  }
+}

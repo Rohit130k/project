@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publish Result - Student Result System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        .nav-links a:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .form-container {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .form-header {
+            margin-bottom: 2rem;
+        }
+        .form-header h2 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        .form-header p {
+            color: #666;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e1e1;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        .form-group select:focus {
+            outline: none;
+            border-color: #28a745;
+        }
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .warning-box h4 {
+            color: #856404;
+            margin-bottom: 0.5rem;
+        }
+        .warning-box p {
+            color: #424242;
+            margin: 0;
+        }
+        .info-box {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .info-box h4 {
+            color: #0c5460;
+            margin-bottom: 0.5rem;
+        }
+        .info-box p {
+            color: #424242;
+            margin: 0;
+        }
+        .class-status {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .status-published {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .status-not-published {
+            color: #ffc107;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+     <div class="header">
+        <div class="header-content">
+            <h1>Student Management</h1>
+            <div class="nav-links">
+                <a th:href="@{/teacher/dashboard}">Dashboard</a>
+                <a th:href="@{/teacher/student-management}">Students</a>
+                <a th:href="@{/teacher/mark-management}">Add Marks</a>
+                <a th:href="@{/auth/logout}">Logout</a>
+            </div>
+        </div>
+    </div>
+    
+
+    <div class="container">
+        <div class="form-container">
+            <div class="form-header">
+                <h2>Publish Class Results</h2>
+                <p>Make results visible to students for their classes</p>
+            </div>
+
+            <div class="warning-box">
+                <h4>⚠️ Important Notice</h4>
+                <p>Once results are published, students will be able to view their marks using their Roll Number and Date of Birth. This action cannot be easily undone.</p>
+            </div>
+
+            <div class="info-box">
+                <h4>ℹ️ Information</h4>
+                <p>Only publish results when you have entered all the marks for students in the class. Students will see a "Result not published yet" message until you publish.</p>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+            <form th:action="@{/teacher/publish-result}" method="post">
+                <div class="form-group">
+                    <label for="classId">Select Class to Publish:</label>
+                    <select id="classId" name="classId" required onchange="checkPublishStatus()">
+                        <option value="">Select a class</option>
+                        <option th:each="class : ${classes}" 
+                                th:value="${class.classId}" 
+                                th:text="${class.className}">
+                        </option>
+                    </select>
+                </div>
+
+                <div id="statusInfo" class="class-status" style="display: none;">
+                    <div id="statusText"></div>
+                </div>
+
+                <div class="btn-group">
+                    <a href="/teacher/dashboard" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary" id="publishBtn" disabled>Publish Result</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function checkPublishStatus() {
+            const classSelect = document.getElementById('classId');
+            const statusInfo = document.getElementById('statusInfo');
+            const statusText = document.getElementById('statusText');
+            const publishBtn = document.getElementById('publishBtn');
+            
+            if (classSelect.value) {
+                // In a real application, you would fetch this from the server
+                // For now, we'll show a placeholder message
+                statusInfo.style.display = 'block';
+                statusText.innerHTML = '<span class="status-not-published">Status: Not Published</span><br>Click "Publish Result" to make results visible to students.';
+                publishBtn.disabled = false;
+            } else {
+                statusInfo.style.display = 'none';
+                publishBtn.disabled = true;
+            }
+        }
+
+        // Add confirmation before publishing
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const classSelect = document.getElementById('classId');
+            const selectedOption = classSelect.options[classSelect.selectedIndex];
+            
+            if (selectedOption.value && !confirm(`Are you sure you want to publish results for "${selectedOption.text}"? This will make the results visible to all students in this class.`)) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

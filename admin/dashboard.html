@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Student Result System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        .nav-links a:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .card h3 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        .card p {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: transform 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .stat-label {
+            color: #666;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>🎓 Admin Dashboard</h1>
+            <nav class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="teacher-management.html">Teachers</a>
+                <a href="class-management.html">Classes</a>
+                <a href="subject-management.html">Subjects</a>
+                <a href="assign-teacher.html">Assign Teacher</a>
+                <a href="#" onclick="logout()">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="messageContainer"></div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="classCount">0</div>
+                <div class="stat-label">Total Classes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="subjectCount">0</div>
+                <div class="stat-label">Total Subjects</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="teacherCount">0</div>
+                <div class="stat-label">Total Teachers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="studentCount">0</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="publishedCount">0</div>
+                <div class="stat-label">Published Results</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-icon">👨‍🏫</div>
+                <h3>Manage Teachers</h3>
+                <p>Create, edit, delete teachers and manage their accounts for the system.</p>
+                <a href="teacher-management.html" class="btn">Manage Teachers</a>
+            </div>
+
+        
+
+            <div class="card">
+                <div class="card-icon">📖</div>
+                <h3>Add Subject</h3>
+                <p>Add subjects to classes for which students will be evaluated.</p>
+                <a href="subject-management.html" class="btn">Add Subject</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">👨‍🏫</div>
+                <h3>Assign Teacher</h3>
+                <p>Assign teachers to classes to manage student data and enter marks.</p>
+                <a href="assign-teacher.html" class="btn">Assign Teacher</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">📊</div>
+                <h3>Class Management</h3>
+                <p>Manage classes and their associated subjects.</p>
+                <a href="class-management.html" class="btn">Manage Classes</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">📝</div>
+                <h3>Subjects</h3>
+                <p>Manage subjects and their associated classes.</p>
+                <a href="subject-management.html" class="btn">Manage Subjects</a>
+            </div>
+
+           
+            <div class="card">
+                <div class="card-icon">📊</div>
+                <h3>Publish Results</h3>
+                <p>Publish class results to make them visible to students.</p>
+                <a href="publish-result.html" class="btn">Publish Result</a>
+            </div>
+
+
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <script src="../firebase/firebase-config.js"></script>
+    
+    <script>
+        // Admin Dashboard Firebase Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            const adminUser = localStorage.getItem('adminUser');
+            if (!adminUser) {
+                window.location.href = '../login.html';
+                return;
+            }
+            
+            // Load dashboard statistics
+            loadDashboardStats();
+        });
+        
+        function loadDashboardStats() {
+            Promise.all([
+                database.ref('classes').once('value'),
+                database.ref('subjects').once('value'),
+                database.ref('teachers').once('value'),
+                database.ref('students').once('value'),
+                database.ref('result_status').once('value')
+            ]).then(function([classesSnapshot, subjectsSnapshot, teachersSnapshot, studentsSnapshot, resultsSnapshot]) {
+                const classes = classesSnapshot.val() || {};
+                const subjects = subjectsSnapshot.val() || {};
+                const teachers = teachersSnapshot.val() || {};
+                const students = studentsSnapshot.val() || {};
+                const resultStatus = resultsSnapshot.val() || {};
+                
+                // Update statistics
+                document.getElementById('classCount').textContent = Object.keys(classes).length;
+                document.getElementById('teacherCount').textContent = Object.keys(teachers).length;
+                document.getElementById('studentCount').textContent = Object.keys(students).length;
+                document.getElementById('publishedCount').textContent = Object.keys(resultStatus).length;
+                
+                // Count subjects
+                let totalSubjects = 0;
+                for (const classData of Object.values(subjects)) {
+                    for (const semesterData of Object.values(classData)) {
+                        totalSubjects += semesterData.length;
+                    }
+                }
+                document.getElementById('subjectCount').textContent = totalSubjects;
+                
+            }).catch(function(error) {
+                console.error('Error loading dashboard stats:', error);
+                showMessage('Error loading dashboard statistics', 'error');
+            });
+        }
+        
+        function showMessage(message, type) {
+            const messageContainer = document.getElementById('messageContainer');
+            messageContainer.innerHTML = `
+                <div class="alert alert-${type}">
+                    ${message}
+                </div>
+            `;
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                messageContainer.innerHTML = '';
+            }, 5000);
+        }
+        
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('adminUser');
+                window.location.href = '../login.html';
+            }
+        }
+    </script>
+</body>
+</html>

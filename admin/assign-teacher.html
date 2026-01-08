@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Teacher - Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 2rem;
+        }
+        
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+        
+        .content-area {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .form-section {
+            margin-bottom: 2rem;
+        }
+        
+        .form-section h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a6fd8;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.875rem;
+        }
+        
+        .required {
+            color: #dc3545;
+        }
+        
+        .help-text {
+            font-size: 0.875rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .info-box h4 {
+            color: #1976d2;
+            margin-bottom: 0.5rem;
+        }
+        
+        .info-box p {
+            color: #424242;
+            margin: 0;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .badge-info {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+    </style>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <!-- Firebase Configuration -->
+    <script src="../firebase/firebase-config.js"></script>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>👨‍� Assign Teacher</h1>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="teacher-management.html">Teachers</a>
+                <a href="class-management.html">Classes</a>
+                <a href="subject-management.html">Subjects</a>
+                <a href="assign-teacher.html" class="active">Assign Teacher</a>
+                <a href="#" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Flash Messages -->
+        <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+        <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
+        
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="form-section">
+                    <h3>📊 Statistics</h3>
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalAssignments">0</div>
+                            <div class="stat-label">Total Assignments</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalTeachers">0</div>
+                            <div class="stat-label">Teachers</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h3>➕ Assign New Teacher</h3>
+                    <form id="assignTeacherForm">
+                        <div class="form-group">
+                            <label for="classId">Select Class <span class="required">*</span></label>
+                            <select id="classId" name="classId" required>
+                                <option value="">Select a class</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="semesterId">Select Semester <span class="required">*</span></label>
+                            <select id="semesterId" name="semesterId" required>
+                                <option value="">Select a semester</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="subjectId">Select Subject <span class="required">*</span></label>
+                            <select id="subjectId" name="subjectId" required>
+                                <option value="">Select a subject</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="teacherId">Select Teacher <span class="required">*</span></label>
+                            <select id="teacherId" name="teacherId" required>
+                                <option value="">Select a teacher</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Assign Teacher</button>
+                    </form>
+                </div>
+                
+                <div class="form-section">
+                    <div class="info-box">
+                        <h4>ℹ️ Information</h4>
+                        <p>Assigning a teacher to a specific subject within a class and semester gives them permission to manage marks and publish results for that subject only.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content Area -->
+            <div class="content-area">
+                <div class="form-section">
+                    <h3>📋 All Teacher Assignments</h3>
+                    
+                    <div class="table-container">
+                        <table class="table" id="assignmentsTable">
+                            <thead>
+                                <tr>
+                                    <th>Class</th>
+                                    <th>Semester</th>
+                                    <th>Subject</th>
+                                    <th>Teacher</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assignmentsTableBody">
+                                <tr id="noAssignmentsRow">
+                                    <td colspan="5" class="empty-state">
+                                        <h3>No Assignments Found</h3>
+                                        <p>Add your first teacher assignment using the form on the left.</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Assign Teacher Firebase Functionality
+        let classes = {};
+        let teachers = {};
+        let subjects = {};
+        let assignments = {};
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            
+            // Setup form listener
+            document.getElementById('assignTeacherForm').addEventListener('submit', handleAssignTeacher);
+            
+            // Setup change listeners for cascading dropdowns
+            document.getElementById('classId').addEventListener('change', updateSemesterOptions);
+            document.getElementById('semesterId').addEventListener('change', updateSubjectOptions);
+        });
+        
+        function loadData() {
+            Promise.all([
+                database.ref('classes').once('value'),
+                database.ref('teachers').once('value'),
+                database.ref('subjects').once('value'),
+                database.ref('assignments').once('value')
+            ]).then(function([classesSnapshot, teachersSnapshot, subjectsSnapshot, assignmentsSnapshot]) {
+                classes = classesSnapshot.val() || {};
+                teachers = teachersSnapshot.val() || {};
+                subjects = subjectsSnapshot.val() || {};
+                assignments = assignmentsSnapshot.val() || {};
+                
+                populateSelects();
+                updateAssignmentsTable();
+                updateStatistics();
+            }).catch(function(error) {
+                console.error('Error loading data:', error);
+                showMessage('Error loading data', 'error');
+            });
+        }
+        
+        function populateSelects() {
+            const classSelect = document.getElementById('classId');
+            const teacherSelect = document.getElementById('teacherId');
+            
+            // Populate classes
+            classSelect.innerHTML = '<option value="">Select a class</option>';
+            for (const className of Object.keys(classes)) {
+                const option = document.createElement('option');
+                option.value = className;
+                option.textContent = className;
+                classSelect.appendChild(option);
+            }
+            
+            // Populate teachers
+            teacherSelect.innerHTML = '<option value="">Select a teacher</option>';
+            for (const [teacherId, teacherData] of Object.entries(teachers)) {
+                const option = document.createElement('option');
+                option.value = teacherId;
+                option.textContent = `${teacherData.name} - ${teacherData.email}`;
+                teacherSelect.appendChild(option);
+            }
+        }
+        
+        function updateSemesterOptions() {
+            const classId = document.getElementById('classId').value;
+            const semesterSelect = document.getElementById('semesterId');
+            const subjectSelect = document.getElementById('subjectId');
+            
+            // Reset semester and subject selects
+            semesterSelect.innerHTML = '<option value="">Select a semester</option>';
+            subjectSelect.innerHTML = '<option value="">Select a subject</option>';
+            
+            if (!classId || !classes[classId]) {
+                return;
+            }
+            
+            // Populate semesters for selected class
+            const semesters = classes[classId].semester || [];
+            semesters.forEach(semester => {
+                const option = document.createElement('option');
+                option.value = semester;
+                option.textContent = semester;
+                semesterSelect.appendChild(option);
+            });
+        }
+        
+        function updateSubjectOptions() {
+            const classId = document.getElementById('classId').value;
+            const semesterId = document.getElementById('semesterId').value;
+            const subjectSelect = document.getElementById('subjectId');
+            
+            // Reset subject select
+            subjectSelect.innerHTML = '<option value="">Select a subject</option>';
+            
+            if (!classId || !semesterId) {
+                return;
+            }
+            
+            // Populate subjects for selected class and semester
+            const subjectKey = `${classId}_${semesterId}`;
+            const subjectList = subjects[subjectKey] || [];
+            
+            subjectList.forEach(subject => {
+                const option = document.createElement('option');
+                option.value = subject;
+                option.textContent = subject;
+                subjectSelect.appendChild(option);
+            });
+        }
+        
+        function updateAssignmentsTable() {
+            const tbody = document.getElementById('assignmentsTableBody');
+            const noAssignmentsRow = document.getElementById('noAssignmentsRow');
+            
+            // Clear existing rows except the "no assignments" row
+            while (tbody.children.length > 1) {
+                tbody.removeChild(tbody.lastChild);
+            }
+            
+            const allAssignments = [];
+            
+            // Collect all assignments
+            Object.entries(assignments).forEach(([classSemester, subjectAssignments]) => {
+                const [className, semester] = classSemester.split('_');
+                Object.entries(subjectAssignments).forEach(([subjectName, teacherId]) => {
+                    allAssignments.push({
+                        key: `${classSemester}_${subjectName}`,
+                        class: className,
+                        semester: semester,
+                        subject: subjectName,
+                        teacherId: teacherId
+                    });
+                });
+            });
+            
+            if (allAssignments.length === 0) {
+                noAssignmentsRow.style.display = 'table-row';
+            } else {
+                noAssignmentsRow.style.display = 'none';
+                
+                allAssignments.forEach(assignment => {
+                    const row = createAssignmentRow(assignment);
+                    tbody.appendChild(row);
+                });
+            }
+        }
+        
+        function createAssignmentRow(assignment) {
+            const row = document.createElement('tr');
+            const teacherName = teachers[assignment.teacherId]?.name || 'Unknown Teacher';
+            
+            row.innerHTML = `
+                <td>${assignment.class}</td>
+                <td>${assignment.semester}</td>
+                <td>${assignment.subject}</td>
+                <td>${teacherName}</td>
+                <td>
+                    <div class="actions">
+                        <button class="btn btn-sm btn-danger" 
+                                onclick="deleteAssignment('${assignment.key}', '${assignment.subject}')">Remove</button>
+                    </div>
+                </td>
+            `;
+            return row;
+        }
+        
+        function updateStatistics() {
+            let totalAssignments = 0;
+            Object.values(assignments).forEach(subjectAssignments => {
+                totalAssignments += Object.keys(subjectAssignments).length;
+            });
+            
+            const teacherCount = Object.keys(teachers).length;
+            
+            document.getElementById('totalAssignments').textContent = totalAssignments;
+            document.getElementById('totalTeachers').textContent = teacherCount;
+        }
+        
+        function handleAssignTeacher(e) {
+            e.preventDefault();
+            
+            const classId = document.getElementById('classId').value;
+            const semesterId = document.getElementById('semesterId').value;
+            const subjectId = document.getElementById('subjectId').value;
+            const teacherId = document.getElementById('teacherId').value;
+            
+            if (!classId || !semesterId || !subjectId || !teacherId) {
+                showMessage('Please select all fields (class, semester, subject, and teacher)', 'error');
+                return;
+            }
+            
+            // Create assignment key
+            const assignmentKey = `${classId}_${semesterId}`;
+            
+            // Update assignments in Firebase
+            const updateData = {};
+            updateData[`assignments/${assignmentKey}/${subjectId}`] = teacherId;
+            
+            database.ref().update(updateData).then(function() {
+                // Update local assignments data
+                if (!assignments[assignmentKey]) {
+                    assignments[assignmentKey] = {};
+                }
+                assignments[assignmentKey][subjectId] = teacherId;
+                
+                updateAssignmentsTable();
+                updateStatistics();
+                showMessage('Teacher assigned to subject successfully!', 'success');
+                document.getElementById('assignTeacherForm').reset();
+                
+                // Reset dropdowns
+                document.getElementById('semesterId').innerHTML = '<option value="">Select a semester</option>';
+                document.getElementById('subjectId').innerHTML = '<option value="">Select a subject</option>';
+            }).catch(function(error) {
+                console.error('Error assigning teacher:', error);
+                showMessage('Error assigning teacher', 'error');
+            });
+        }
+        
+        function deleteAssignment(assignmentKey, subjectName) {
+            if (confirm(`Are you sure you want to remove this assignment for "${subjectName}"?`)) {
+                const [classSemester] = assignmentKey.split('_');
+                const subjectPath = `assignments/${classSemester}/${subjectName}`;
+                
+                database.ref(subjectPath).remove().then(function() {
+                    // Update local data
+                    if (assignments[classSemester]) {
+                        delete assignments[classSemester][subjectName];
+                        if (Object.keys(assignments[classSemester]).length === 0) {
+                            delete assignments[classSemester];
+                        }
+                    }
+                    
+                    updateAssignmentsTable();
+                    updateStatistics();
+                    showMessage('Assignment removed successfully!', 'success');
+                }).catch(function(error) {
+                    console.error('Error removing assignment:', error);
+                    showMessage('Error removing assignment', 'error');
+                });
+            }
+        }
+        
+        function showMessage(message, type) {
+            const messageElement = type === 'success' ? 
+                document.getElementById('successMessage') : 
+                document.getElementById('errorMessage');
+            
+            messageElement.textContent = message;
+            messageElement.style.display = 'block';
+            
+            setTimeout(() => {
+                messageElement.style.display = 'none';
+            }, 5000);
+        }
+        
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = '../index.html';
+            }
+        }
+    </script>
+</body>
+</html>

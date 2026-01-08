@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subject Management - Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 2rem;
+        }
+        
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+        
+        .content-area {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .form-section {
+            margin-bottom: 2rem;
+        }
+        
+        .form-section h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group .error {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a6fd8;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.875rem;
+        }
+        
+        .required {
+            color: #dc3545;
+        }
+        
+        .help-text {
+            font-size: 0.875rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .badge-info {
+            background: #17a2b8;
+            color: white;
+        }
+    </style>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <!-- Firebase Configuration -->
+    <script src="../firebase/firebase-config.js"></script>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>📖 Subject Management</h1>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="teacher-management.html">Teachers</a>
+                <a href="class-management.html">Classes</a>
+                <a href="subject-management.html" class="active">Subjects</a>
+                <a href="#" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Flash Messages -->
+        <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+        <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
+        
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="form-section">
+                    <h3>📊 Statistics</h3>
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalSubjects">0</div>
+                            <div class="stat-label">Total Subjects</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalClasses">0</div>
+                            <div class="stat-label">Classes</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h3>➕ Add New Subject</h3>
+                    <form id="addSubjectForm">
+                        <div class="form-group">
+                            <label for="subjectName">Subject Name <span class="required">*</span></label>
+                            <input type="text" id="subjectName" name="subjectName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="classEntity">Assign to Class <span class="required">*</span></label>
+                            <select id="classEntity" name="classId" required>
+                                <option value="">Select Class</option>
+                            </select>
+                            <div class="help-text">Select class to add this subject to</div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Add Subject</button>
+                    </form>
+                </div>
+                
+                <div class="form-section">
+                    <h3>🔍 Quick Search</h3>
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Search subjects..." onkeyup="searchSubjects()">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content Area -->
+            <div class="content-area">
+                <div class="form-section">
+                    <h3>📋 All Subjects</h3>
+                    
+                    <div class="table-container">
+                        <table class="table" id="subjectsTable">
+                            <thead>
+                                <tr>
+                                    <th>Subject Name</th>
+                                    <th>Class</th>
+                                    <th>Semester</th>
+                                    <th>Assigned Teacher</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subjectsTableBody">
+                                <tr id="noSubjectsRow">
+                                    <td colspan="5" class="empty-state">
+                                        <h3>No Subjects Found</h3>
+                                        <p>Add your first subject using the form on the left.</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Edit Form (Hidden by default) -->
+                <div class="form-section" id="editSection" style="display: none;">
+                    <h3>✏️ Edit Subject</h3>
+                    <form id="editForm">
+                        <input type="hidden" id="editSubjectKey" name="subjectKey">
+                        <input type="hidden" id="editOriginalClass" name="originalClass">
+                        
+                        <div class="form-group">
+                            <label for="editSubjectName">Subject Name <span class="required">*</span></label>
+                            <input type="text" id="editSubjectName" name="subjectName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="editClassEntity">Assign to Class <span class="required">*</span></label>
+                            <select id="editClassEntity" name="classId" required>
+                                <option value="">Select Class</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="editSemester">Semester <span class="required">*</span></label>
+                            <select id="editSemester" name="semester" required>
+                                <option value="">Select Semester</option>
+                            </select>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-success">Update Subject</button>
+                            <button type="button" class="btn btn-secondary" onclick="cancelEdit()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Global variables
+        let subjects = {};
+        let classes = {};
+        let teachers = {};
+        let assignments = {};
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            
+            // Add subject form submission
+            document.getElementById('addSubjectForm').addEventListener('submit', addSubject);
+            
+            // Edit subject form submission
+            document.getElementById('editForm').addEventListener('submit', updateSubject);
+            
+            // Class change handler for semester dropdown
+            document.getElementById('classEntity').addEventListener('change', updateSemesterOptions);
+            document.getElementById('editClassEntity').addEventListener('change', updateEditSemesterOptions);
+        });
+
+        // Load all data from Firebase
+        function loadData() {
+            Promise.all([
+                database.ref('subjects').once('value'),
+                database.ref('classes').once('value'),
+                database.ref('teachers').once('value'),
+                database.ref('assignments').once('value')
+            ]).then(([subjectsSnapshot, classesSnapshot, teachersSnapshot, assignmentsSnapshot]) => {
+                subjects = subjectsSnapshot.val() || {};
+                classes = classesSnapshot.val() || {};
+                teachers = teachersSnapshot.val() || {};
+                assignments = assignmentsSnapshot.val() || {};
+                
+                updateSubjectsTable();
+                updateStatistics();
+                populateClassSelects();
+            });
+        }
+
+        // Update subjects table
+        function updateSubjectsTable() {
+            const tbody = document.getElementById('subjectsTableBody');
+            const noSubjectsRow = document.getElementById('noSubjectsRow');
+            
+            // Clear existing rows except the "no subjects" row
+            while (tbody.children.length > 1) {
+                tbody.removeChild(tbody.lastChild);
+            }
+            
+            const allSubjects = [];
+            
+            // Collect all subjects from classes and semesters
+            Object.entries(subjects).forEach(([classSemester, subjectList]) => {
+                const [className, semester] = classSemester.split('_');
+                if (Array.isArray(subjectList)) {
+                    subjectList.forEach(subjectName => {
+                        allSubjects.push({
+                            key: `${classSemester}_${subjectName}`,
+                            name: subjectName,
+                            class: className,
+                            semester: semester
+                        });
+                    });
+                }
+            });
+            
+            if (allSubjects.length === 0) {
+                noSubjectsRow.style.display = 'table-row';
+            } else {
+                noSubjectsRow.style.display = 'none';
+                
+                allSubjects.forEach(subject => {
+                    const row = createSubjectRow(subject);
+                    tbody.appendChild(row);
+                });
+            }
+        }
+
+        // Create subject row
+        function createSubjectRow(subject) {
+            const row = document.createElement('tr');
+            const assignedTeacher = getAssignedTeacher(subject.class, subject.semester, subject.name);
+            
+            row.innerHTML = `
+                <td>${subject.name}</td>
+                <td>${subject.class}</td>
+                <td>${subject.semester}</td>
+                <td>${assignedTeacher}</td>
+                <td>
+                    <div class="actions">
+                        <button class="btn btn-sm btn-primary" 
+                                onclick="editSubject('${subject.key}', '${subject.name}', '${subject.class}', '${subject.semester}')">Edit</button>
+                        <button class="btn btn-sm btn-danger" 
+                                onclick="deleteSubject('${subject.key}', '${subject.name}')">Delete</button>
+                    </div>
+                </td>
+            `;
+            return row;
+        }
+
+        // Get assigned teacher for a subject
+        function getAssignedTeacher(className, semester, subjectName) {
+            const assignmentKey = `${className}_${semester}`;
+            const assignment = assignments[assignmentKey];
+            if (assignment && assignment[subjectName]) {
+                const teacherId = assignment[subjectName];
+                return teachers[teacherId]?.name || 'Not Assigned';
+            }
+            return 'Not Assigned';
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            let totalSubjects = 0;
+            Object.values(subjects).forEach(subjectList => {
+                if (Array.isArray(subjectList)) {
+                    totalSubjects += subjectList.length;
+                }
+            });
+            
+            const classCount = Object.keys(classes).length;
+            
+            document.getElementById('totalSubjects').textContent = totalSubjects;
+            document.getElementById('totalClasses').textContent = classCount;
+        }
+
+        // Populate class select dropdowns
+        function populateClassSelects() {
+            const addClassSelect = document.getElementById('classEntity');
+            const editClassSelect = document.getElementById('editClassEntity');
+            
+            // Clear existing options except the first one
+            while (addClassSelect.children.length > 1) {
+                addClassSelect.removeChild(addClassSelect.lastChild);
+            }
+            while (editClassSelect.children.length > 1) {
+                editClassSelect.removeChild(editClassSelect.lastChild);
+            }
+            
+            // Add class options
+            Object.entries(classes).forEach(([className, classData]) => {
+                const option1 = document.createElement('option');
+                option1.value = className;
+                option1.textContent = className;
+                addClassSelect.appendChild(option1);
+                
+                const option2 = document.createElement('option');
+                option2.value = className;
+                option2.textContent = className;
+                editClassSelect.appendChild(option2);
+            });
+        }
+
+        // Update semester options based on selected class
+        function updateSemesterOptions() {
+            const className = document.getElementById('classEntity').value;
+            const semesterSelect = document.createElement('select');
+            semesterSelect.id = 'semester';
+            semesterSelect.name = 'semester';
+            semesterSelect.required = true;
+            
+            // Clear existing options except the first one
+            semesterSelect.innerHTML = '<option value="">Select Semester</option>';
+            
+            if (className && classes[className]) {
+                const semesters = classes[className].semester || [];
+                semesters.forEach(semester => {
+                    const option = document.createElement('option');
+                    option.value = semester;
+                    option.textContent = semester;
+                    semesterSelect.appendChild(option);
+                });
+            }
+            
+            // Replace existing semester select if it exists
+            const existingSelect = document.getElementById('semester');
+            if (existingSelect) {
+                existingSelect.parentNode.replaceChild(semesterSelect, existingSelect);
+            } else {
+                // Insert after class select
+                const classSelect = document.getElementById('classEntity');
+                classSelect.parentNode.insertBefore(semesterSelect, classSelect.nextSibling);
+                
+                // Add label and help text
+                const label = document.createElement('label');
+                label.setAttribute('for', 'semester');
+                label.innerHTML = 'Semester <span class="required">*</span>';
+                const helpText = document.createElement('div');
+                helpText.className = 'help-text';
+                helpText.textContent = 'Select semester for this subject';
+                
+                classSelect.parentNode.insertBefore(label, semesterSelect);
+                classSelect.parentNode.insertBefore(helpText, semesterSelect.nextSibling);
+            }
+        }
+
+        // Update edit semester options
+        function updateEditSemesterOptions() {
+            const className = document.getElementById('editClassEntity').value;
+            const semesterSelect = document.getElementById('editSemester');
+            
+            // Clear existing options except the first one
+            semesterSelect.innerHTML = '<option value="">Select Semester</option>';
+            
+            if (className && classes[className]) {
+                const semesters = classes[className].semester || [];
+                semesters.forEach(semester => {
+                    const option = document.createElement('option');
+                    option.value = semester;
+                    option.textContent = semester;
+                    semesterSelect.appendChild(option);
+                });
+            }
+        }
+
+        // Add new subject
+        function addSubject(e) {
+            e.preventDefault();
+            
+            const subjectName = document.getElementById('subjectName').value.trim();
+            const className = document.getElementById('classEntity').value;
+            const semesterSelect = document.getElementById('semester');
+            const semester = semesterSelect ? semesterSelect.value : '';
+            
+            if (!subjectName || !className || !semester) {
+                showMessage('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            const subjectKey = `${className}_${semester}`;
+            const currentSubjects = subjects[subjectKey] || [];
+            
+            if (currentSubjects.includes(subjectName)) {
+                showMessage('Subject already exists for this class and semester', 'error');
+                return;
+            }
+            
+            currentSubjects.push(subjectName);
+            
+            database.ref('subjects/' + subjectKey).set(currentSubjects)
+                .then(() => {
+                    subjects[subjectKey] = currentSubjects;
+                    updateSubjectsTable();
+                    updateStatistics();
+                    document.getElementById('addSubjectForm').reset();
+                    showMessage('Subject added successfully!', 'success');
+                })
+                .catch(error => {
+                    console.error('Error adding subject:', error);
+                    showMessage('Error adding subject. Please try again.', 'error');
+                });
+        }
+
+        // Edit subject
+        function editSubject(subjectKey, subjectName, className, semester) {
+            document.getElementById('editSubjectKey').value = subjectKey;
+            document.getElementById('editOriginalClass').value = className;
+            document.getElementById('editSubjectName').value = subjectName;
+            document.getElementById('editClassEntity').value = className;
+            
+            // Update semester options and set current semester
+            updateEditSemesterOptions();
+            setTimeout(() => {
+                document.getElementById('editSemester').value = semester;
+            }, 100);
+            
+            // Show edit section, hide other sections
+            document.getElementById('editSection').style.display = 'block';
+            document.querySelector('.content-area .form-section:first-child').style.display = 'none';
+            
+            // Scroll to edit form
+            document.getElementById('editSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Update subject
+        function updateSubject(e) {
+            e.preventDefault();
+            
+            const originalSubjectKey = document.getElementById('editSubjectKey').value;
+            const originalClass = document.getElementById('editOriginalClass').value;
+            const subjectName = document.getElementById('editSubjectName').value.trim();
+            const className = document.getElementById('editClassEntity').value;
+            const semester = document.getElementById('editSemester').value;
+            
+            if (!subjectName || !className || !semester) {
+                showMessage('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            const [originalClassName, originalSemester] = originalSubjectKey.split('_');
+            const newSubjectKey = `${className}_${semester}`;
+            
+            // Remove subject from original location
+            const originalSubjects = subjects[originalSubjectKey] || [];
+            const updatedOriginalSubjects = originalSubjects.filter(s => s !== subjectName);
+            
+            // Add subject to new location
+            const newSubjects = subjects[newSubjectKey] || [];
+            if (!newSubjects.includes(subjectName)) {
+                newSubjects.push(subjectName);
+            }
+            
+            const updates = {};
+            updates[`subjects/${originalSubjectKey}`] = updatedOriginalSubjects.length > 0 ? updatedOriginalSubjects : null;
+            updates[`subjects/${newSubjectKey}`] = newSubjects;
+            
+            // Update assignments if class/semester changed
+            if (originalClassName !== className || originalSemester !== semester) {
+                const originalAssignmentKey = `${originalClassName}_${originalSemester}`;
+                const newAssignmentKey = `${className}_${semester}`;
+                
+                if (assignments[originalAssignmentKey] && assignments[originalAssignmentKey][subjectName]) {
+                    const teacherId = assignments[originalAssignmentKey][subjectName];
+                    updates[`assignments/${originalAssignmentKey}/${subjectName}`] = null;
+                    updates[`assignments/${newAssignmentKey}/${subjectName}`] = teacherId;
+                }
+            }
+            
+            database.ref().update(updates)
+                .then(() => {
+                    // Update local data
+                    if (updatedOriginalSubjects.length > 0) {
+                        subjects[originalSubjectKey] = updatedOriginalSubjects;
+                    } else {
+                        delete subjects[originalSubjectKey];
+                    }
+                    subjects[newSubjectKey] = newSubjects;
+                    
+                    updateSubjectsTable();
+                    updateStatistics();
+                    cancelEdit();
+                    showMessage('Subject updated successfully!', 'success');
+                })
+                .catch(error => {
+                    console.error('Error updating subject:', error);
+                    showMessage('Error updating subject. Please try again.', 'error');
+                });
+        }
+
+        // Cancel edit
+        function cancelEdit() {
+            document.getElementById('editSection').style.display = 'none';
+            document.querySelector('.content-area .form-section:first-child').style.display = 'block';
+            document.getElementById('editForm').reset();
+        }
+
+        // Delete subject
+        function deleteSubject(subjectKey, subjectName) {
+            if (confirm(`Are you sure you want to delete subject "${subjectName}"? This will also delete all associated marks and assignments.`)) {
+                const [className, semester] = subjectKey.split('_');
+                const currentSubjects = subjects[subjectKey] || [];
+                const updatedSubjects = currentSubjects.filter(s => s !== subjectName);
+                
+                const updates = {};
+                updates[`subjects/${subjectKey}`] = updatedSubjects.length > 0 ? updatedSubjects : null;
+                
+                // Delete associated assignments
+                const assignmentKey = `${className}_${semester}`;
+                if (assignments[assignmentKey] && assignments[assignmentKey][subjectName]) {
+                    updates[`assignments/${assignmentKey}/${subjectName}`] = null;
+                }
+                
+                database.ref().update(updates)
+                    .then(() => {
+                        if (updatedSubjects.length > 0) {
+                            subjects[subjectKey] = updatedSubjects;
+                        } else {
+                            delete subjects[subjectKey];
+                        }
+                        
+                        updateSubjectsTable();
+                        updateStatistics();
+                        showMessage('Subject deleted successfully!', 'success');
+                    })
+                    .catch(error => {
+                        console.error('Error deleting subject:', error);
+                        showMessage('Error deleting subject. Please try again.', 'error');
+                    });
+            }
+        }
+
+        // Search subjects
+        function searchSubjects() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toUpperCase();
+            const table = document.getElementById('subjectsTable');
+            const tr = table.getElementsByTagName('tr');
+            
+            for (let i = 1; i < tr.length; i++) {
+                const tdName = tr[i].getElementsByTagName('td')[0];
+                const tdClass = tr[i].getElementsByTagName('td')[1];
+                const tdTeacher = tr[i].getElementsByTagName('td')[3];
+                
+                if (tdName && tdClass && tdTeacher) {
+                    const txtName = tdName.textContent || tdName.innerText;
+                    const txtClass = tdClass.textContent || tdClass.innerText;
+                    const txtTeacher = tdTeacher.textContent || tdTeacher.innerText;
+                    
+                    if (txtName.toUpperCase().indexOf(filter) > -1 || 
+                        txtClass.toUpperCase().indexOf(filter) > -1 ||
+                        txtTeacher.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = '';
+                    } else {
+                        tr[i].style.display = 'none';
+                    }
+                }
+            }
+        }
+
+        // Show message
+        function showMessage(message, type) {
+            const messageElement = type === 'success' ? 
+                document.getElementById('successMessage') : 
+                document.getElementById('errorMessage');
+            
+            messageElement.textContent = message;
+            messageElement.style.display = 'block';
+            
+            setTimeout(() => {
+                messageElement.style.display = 'none';
+            }, 5000);
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = '../index.html';
+            }
+        }
+    </script>
+</body>
+</html>
